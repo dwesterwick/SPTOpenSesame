@@ -10,7 +10,7 @@ using System.Reflection;
 
 namespace SPTOpenSesame
 {
-    [BepInPlugin("com.danw.opensesame", "DanW-OpenSesame", "3.0.0")]
+    [BepInPlugin("com.danw.opensesame", "DanW-OpenSesame", "3.0.1")]
     public class OpenSesamePlugin : BaseUnityPlugin
     {
         [Flags]
