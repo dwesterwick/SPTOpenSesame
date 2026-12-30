@@ -4,6 +4,7 @@ using EFT.Interactive;
 using EFT.UI;
 using SPTOpenSesame.Components;
 using SPTOpenSesame.Utils;
+using SPTushonka.Reflection.Il2Cpp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,12 +13,12 @@ namespace SPTOpenSesame.Helpers
 {
     public static class InteractionHelpers
     {
-        private static readonly string[] _powerSwitchIds = new string[]
-        {
+        private static readonly string[] _powerSwitchIds =
+        [
             "custom_DesignStuff_00034",
             "Shopping_Mall_DesignStuff_00055",
             "autoId_00000_D2_LEVER"
-        };
+        ];
 
         public static bool IsPowerSwitch(this Switch sw) => _powerSwitchIds.Contains(sw.Id);
 
@@ -78,7 +79,7 @@ namespace SPTOpenSesame.Helpers
             List<InteractionAction> list = new List<InteractionAction>();
             actionListObject = new AvailableInteractionState
             {
-                Actions = list
+                Actions = list.ToIl2CppList(),
             };
         }
 
@@ -136,7 +137,7 @@ namespace SPTOpenSesame.Helpers
             AddDoNothingToActionList(ref actionListObject);
 
             // Find the power switch
-            Switch powerSwitch = Singleton<GameWorld>.Instance.gameObject.GetOrAddComponent<PowerSwitchIdentificationComponent>().PowerSwitchOnMap;
+            Switch? powerSwitch = Singleton<GameWorld>.Instance.gameObject.GetOrAddComponent<PowerSwitchIdentificationComponent>().PowerSwitchOnMap;
             if (powerSwitch == null)
             {
                 Singleton<LoggingUtil>.Instance.LogError("Cannot find a power switch on the map to toggle");
@@ -158,11 +159,12 @@ namespace SPTOpenSesame.Helpers
 
         internal sealed class InteractiveObjectInteractionWrapper
         {
-            public GamePlayerOwner owner;
-            public WorldInteractiveObject interactiveObject;
+            public GamePlayerOwner owner = null!;
+            public WorldInteractiveObject interactiveObject = null!;
 
             public InteractiveObjectInteractionWrapper()
             {
+
             }
 
             public InteractiveObjectInteractionWrapper(WorldInteractiveObject _interactiveObject) : this()

@@ -2,9 +2,9 @@
 using EFT;
 using EFT.Interactive;
 using EFT.UI;
-using SPT.Reflection.Patching;
 using SPTOpenSesame.Helpers;
 using SPTOpenSesame.Utils;
+using SPTushonka.Reflection.Patching;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,12 +19,18 @@ namespace SPTOpenSesame.Patches
     {
         protected override MethodBase GetTargetMethod()
         {
-            return typeof(InteractionContextHelper).GetMethod(
+            MethodInfo? targetMethod = typeof(InteractionContextHelper).GetMethod(
                 nameof(InteractionContextHelper.GetAvailableActions),
                 BindingFlags.Public | BindingFlags.Static,
                 null,
-                new Type[] { typeof(GamePlayerOwner), typeof(Switch) },
+                [typeof(GamePlayerOwner), typeof(Switch)],
                 null);
+            if (targetMethod == null)
+            {
+                throw new MissingMethodException("Cannot find target method");
+            }
+
+            return targetMethod;
         }
 
         [PatchPostfix]
@@ -55,6 +61,11 @@ namespace SPTOpenSesame.Patches
 
         private static void addTurnOnPowerAction(ref AvailableInteractionState __result, Switch interactiveSwitch)
         {
+            if (__result == null)
+            {
+                return;
+            }
+
             // Check if the switch position has changed during the raid
             if (interactiveSwitch.DoorState != interactiveSwitch.InitialDoorState)
             {
@@ -73,7 +84,7 @@ namespace SPTOpenSesame.Patches
                 return;
             }
 
-            InteractionHelpers.AddTurnOnPowerToActionList(ref __result);
+            InteractionHelpers.AddTurnOnPowerToActionList(ref __result!);
         }
     }
 }

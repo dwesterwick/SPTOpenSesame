@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Comfort.Common;
 using EFT;
 using SPTOpenSesame.Utils;
+using SPTushonka.Reflection.Il2Cpp;
 
 namespace SPTOpenSesame.Helpers
 {
@@ -92,10 +93,10 @@ namespace SPTOpenSesame.Helpers
             Singleton<LoggingUtil>.Instance.LogDebug("Added translations for locale \"" + locale + "\"");
         }
 
-        public static bool TryAddNewTranslationsForLocale(string locale, Locale existingTranslations)
+        public static bool TryAddNewTranslationsForLocale(string locale, EFT.Locale existingTranslations)
         {
             // Load the matching resource type for the selected locale
-            Type resType = GetTranslationResourceType(locale);
+            Type? resType = GetTranslationResourceType(locale);
             if (resType == null)
             {
                 // If this is the default locale, there is no fall-back option, so throw an exception
@@ -125,7 +126,7 @@ namespace SPTOpenSesame.Helpers
             }
 
             // Add the new translations and track that the locale has been updated
-            existingTranslations.AddRange(newTranslations);
+            existingTranslations.AddRange(newTranslations.ToIl2CppDictionary());
 
             return true;
         }
@@ -145,7 +146,7 @@ namespace SPTOpenSesame.Helpers
                 }
 
                 // Make sure the property value converts into a string that isn't empty
-                string translation = resEntry.GetValue(null, null) as string;
+                string? translation = resEntry.GetValue(null, null) as string;
                 if ((translation == null) || (translation.Length == 0))
                 {
                     Singleton<LoggingUtil>.Instance.LogError("Invalid translation for key \"" + resEntry.Name + "\" for locale \"" + locale + "\"");
@@ -159,13 +160,13 @@ namespace SPTOpenSesame.Helpers
             return translations;
         }
 
-        public static Type GetTranslationResourceType(string locale)
+        public static Type? GetTranslationResourceType(string locale)
         {
             // Dashes are automatically changed to underscores in resource file names
             string adjustedLocaleName = locale.Replace('-', '_');
 
             string resName = NEW_TRANSLATIONS_NAMESPACE + "." + adjustedLocaleName;
-            Type resType = Type.GetType(resName);
+            Type? resType = Type.GetType(resName);
 
             return resType;
         }

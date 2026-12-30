@@ -1,5 +1,6 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using EFT;
 using SPTOpenSesame.Utils;
@@ -10,8 +11,8 @@ using System.Reflection;
 
 namespace SPTOpenSesame
 {
-    [BepInPlugin("com.danw.opensesame", "DanW-OpenSesame", "3.0.1")]
-    public class OpenSesamePlugin : BaseUnityPlugin
+    [BepInPlugin("com.danw.opensesame", "DanW-OpenSesame", "3.1.0")]
+    public class OpenSesamePlugin : BasePlugin
     {
         [Flags]
         public enum EFeaturesEnabled
@@ -33,13 +34,13 @@ namespace SPTOpenSesame
             All = DoorInteractions | UnlockingDoors | TogglingSwitches,
         }
 
-        public static ConfigEntry<EFeaturesEnabled> FeaturesEnabled;
-        public static ConfigEntry<EDebugMessagesEnabled> DebugMessagesEnabled;
+        public static ConfigEntry<EFeaturesEnabled> FeaturesEnabled = null!;
+        public static ConfigEntry<EDebugMessagesEnabled> DebugMessagesEnabled = null!;
 
-        protected void Awake()
+        public override void Load()
         {
-            Logger.LogInfo("Loading OpenSesame...");
-            Singleton<LoggingUtil>.Create(new LoggingUtil(Logger));
+            Log.LogInfo("Loading OpenSesame...");
+            Singleton<LoggingUtil>.Create(new LoggingUtil(Log));
 
             new Patches.InteractiveObjectInteractionPatch().Enable();
             new Patches.KeycardDoorInteractionPatch().Enable();

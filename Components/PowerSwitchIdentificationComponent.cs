@@ -13,7 +13,12 @@ namespace SPTOpenSesame.Components
 {
     internal class PowerSwitchIdentificationComponent : MonoBehaviour
     {
-        public Switch PowerSwitchOnMap { get; private set; } = null;
+        public Switch? PowerSwitchOnMap { get; private set; } = null;
+
+        public PowerSwitchIdentificationComponent(IntPtr pointer) : base(pointer)
+        {
+
+        }
 
         protected void Awake()
         {

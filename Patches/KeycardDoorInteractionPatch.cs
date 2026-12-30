@@ -2,9 +2,9 @@
 using EFT;
 using EFT.Interactive;
 using EFT.UI;
-using SPT.Reflection.Patching;
 using SPTOpenSesame.Helpers;
 using SPTOpenSesame.Utils;
+using SPTushonka.Reflection.Patching;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,12 +18,18 @@ namespace SPTOpenSesame.Patches
     {
         protected override MethodBase GetTargetMethod()
         {
-            return typeof(InteractionContextHelper).GetMethod(
+            MethodInfo? targetMethod = typeof(InteractionContextHelper).GetMethod(
                 nameof(InteractionContextHelper.GetAvailableActions),
                 BindingFlags.Public | BindingFlags.Static,
                 null,
-                new Type[] { typeof(GamePlayerOwner), typeof(KeycardDoor), typeof(bool) },
+                [typeof(GamePlayerOwner), typeof(KeycardDoor), typeof(bool)],
                 null);
+            if (targetMethod == null)
+            {
+                throw new MissingMethodException("Cannot find target method");
+            }
+
+            return targetMethod;
         }
 
         [PatchPostfix]

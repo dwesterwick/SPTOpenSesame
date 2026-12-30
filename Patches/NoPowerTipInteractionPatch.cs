@@ -1,8 +1,10 @@
-﻿using EFT;
+﻿using Comfort.Common;
+using EFT;
 using EFT.Interactive;
 using EFT.UI;
-using SPT.Reflection.Patching;
 using SPTOpenSesame.Helpers;
+using SPTOpenSesame.Utils;
+using SPTushonka.Reflection.Patching;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -17,18 +19,30 @@ namespace SPTOpenSesame.Patches
     {
         protected override MethodBase GetTargetMethod()
         {
-            return typeof(InteractionContextHelper).GetMethod(
+            MethodInfo? targetMethod = typeof(InteractionContextHelper).GetMethod(
                 nameof(InteractionContextHelper.GetAvailableActions),
                 BindingFlags.Public | BindingFlags.Static,
                 null,
-                new Type[] { typeof(NoPowerTip) },
+                [typeof(GamePlayerOwner), typeof(IInteractive)],
                 null);
+            if (targetMethod == null)
+            {
+                throw new MissingMethodException("Cannot find target method");
+            }
+
+            return targetMethod;
         }
 
         [PatchPostfix]
-        protected static void PatchPostfix(ref AvailableInteractionState __result, NoPowerTip noPowerTip)
+        protected static void PatchPostfix(ref AvailableInteractionState __result, IInteractive interactive)
         {
             if (!OpenSesamePlugin.FeaturesEnabled.Value.HasFlag(OpenSesamePlugin.EFeaturesEnabled.TurnOnPower))
+            {
+                return;
+            }
+
+            NoPowerTip? noPowerTip = interactive?.TryCast<NoPowerTip>();
+            if (noPowerTip == null)
             {
                 return;
             }
